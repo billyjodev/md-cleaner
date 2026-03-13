@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NVDKVRX5');</script>
+    <!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://billyjodev.github.io/md-cleaner/">
+    <link rel="alternate" hreflang="en" href="https://billyjodev.github.io/md-cleaner/" />
+    <link rel="alternate" hreflang="ko" href="https://billyjodev.github.io/md-cleaner/?lang=ko" />
+    <link rel="alternate" hreflang="x-default" href="https://billyjodev.github.io/md-cleaner/" />
+    <title>Markdown Cleaner Viewer v1.0.0 | Online Markdown Whitespace Trimmer & Previewer</title>
+    <meta name="description" content="Clean up messy Markdown effortlessly. Markdown Cleaner Viewer(md-cleaner)) trims unnecessary blank lines and trailing whitespaces with a real-time GitHub-style preview.">
+    <meta name="keywords" content="md-cleaner, markdown cleaner viewer, trim markdown, markdown optimizer, format markdown, online markdown viewer, blank line remover">
+    <meta name="author" content="billyjodev">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://billyjodev.github.io/md-cleaner/">
+    <meta property="og:title" content="Markdown Cleaner Viewer: Clean & Preview Markdown">
+    <meta property="og:description" content="The easiest way to trim excess empty lines and format your Markdown documents.">
+    <meta property="og:image" content="https://billyjodev.github.io/md-cleaner/md-cleaner-og.png">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Markdown Cleaner Viewer: Markdown Whitespace Trimmer Previewer">
+    <meta name="twitter:description" content="Instantly clean and preview your Markdown files online.">
+    <link rel="icon" href="https://billyjodev.github.io/md-cleaner/md-cleaner.ico" type="image/x-icon">
+    <link rel="icon" href="https://billyjodev.github.io/md-cleaner/md-cleaner.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://billyjodev.github.io/md-cleaner/md-cleaner.png">
+
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css" id="markdown-dark">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown.min.css" id="markdown-light" disabled>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-dark">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-light" disabled>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Markdown Cleaner Viewer",
+        "url": "https://billyjodev.github.io/md-cleaner/",
+        "description": "An online utility to remove unnecessary blank lines and whitespace from Markdown files with a live preview feature.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript",
+        "featureList": [
+            "Remove blank lines from Markdown documents",
+            "Preserve single empty line between paragraphs",
+            "Add blank lines before and after headings",
+            "Trim leading and trailing spaces from each line",
+            "Real-time GitHub-style markdown preview",
+            "Code syntax highlighting support",
+            "Drag and drop file upload",
+            "Copy cleaned result to clipboard",
+            "Download result as Markdown file",
+            "Dark and Light theme toggle",
+            "Korean and English language support",
+            "100% Client-side processing - no server data transmission",
+            "Responsive design for various screen sizes"
+        ],
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+
+    <style>
+        /* ==================== CSS Variables ==================== */
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #252526;
+            --bg-border: #3e3e3e;
+            --bg-border-hover: #4e4e4e;
+            --text-primary: #d4d4d4;
+            --text-secondary: #858585;
+            --text-placeholder: #6a6a6a;
+            --accent: #0e639c;
+            --accent-hover: #1177bb;
+            --accent-transparent: rgba(14, 99, 156, 0.2);
+            --success: #4ade80;
+        }
+
+        :root[data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-tertiary: #f1f3f5;
+            --bg-border: #d0d7de;
+            --bg-border-hover: #babbbd;
+            --text-primary: #24292f;
+            --text-secondary: #57606a;
+            --text-placeholder: #a0a6b0;
+            --accent: #0969da;
+            --accent-hover: #0550ae;
+            --accent-transparent: rgba(9, 105, 218, 0.1);
+        }
+
+        /* ==================== Reset & Base ==================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== Header ==================== */
+        header {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--bg-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 { font-size: 18px; font-weight: 500; }
+
+        .author {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* ==================== Controls ==================== */
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .options {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            min-height: 54px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 42px;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .options input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ==================== Buttons ==================== */
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: var(--accent-hover); }
+
+        button.secondary { background: var(--bg-border); }
+        button.secondary:hover { background: var(--bg-border-hover); }
+
+        .icon-btn {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== Main Layout ==================== */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .panel-header {
+            background: var(--bg-tertiary);
+            padding: 8px 15px;
+            font-size: 13px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--bg-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 38px;
+            box-sizing: border-box;
+        }
+
+        .panel-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ==================== Textarea ==================== */
+        textarea {
+            flex: 1;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: none;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+        }
+
+        textarea::placeholder { color: var(--text-placeholder); }
+
+        /* ==================== Divider ==================== */
+        .divider {
+            width: 4px;
+            background: var(--bg-border);
+            cursor: col-resize;
+            transition: background 0.2s;
+        }
+
+        .divider:hover { background: var(--accent); }
+
+        /* ==================== Drag & Drop ==================== */
+        .panel.drag-over { position: relative; }
+
+        .panel.drag-over::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-transparent);
+            border: 2px dashed var(--accent);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* ==================== View Toggle ==================== */
+        .view-toggle {
+            display: flex;
+            gap: 2px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            padding: 2px;
+        }
+
+        .view-toggle button {
+            padding: 2px 8px;
+            font-size: 11px;
+            line-height: 1;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 3px;
+        }
+
+        .view-toggle button.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .view-toggle button:hover:not(.active) { color: var(--text-primary); }
+
+        /* ==================== Markdown Viewer ==================== */
+        .markdown-viewer {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 20px;
+            display: none;
+        }
+
+        .markdown-viewer.active { display: block; }
+
+        .markdown-body {
+            background: transparent !important;
+            font-size: 14px;
+        }
+
+        .markdown-body pre { background: var(--bg-secondary) !important; }
+
+        /* ==================== Modal ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            line-height: 1;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        .modal-body h2 { font-size: 18px; margin: 24px 0 12px; }
+        .modal-body h2:first-child { margin-top: 0; }
+        .modal-body h3 { font-size: 16px; margin: 16px 0 8px; }
+        .modal-body p { margin: 8px 0; }
+        .modal-body ul { margin: 8px 0; padding-left: 24px; }
+        .modal-body li { margin: 4px 0; }
+        .modal-body code { background: var(--bg-secondary); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+        .modal-body table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        .modal-body th, .modal-body td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+        .modal-body th { background: var(--bg-secondary); }
+
+        /* ==================== Help Section ==================== */
+        .help-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--bg-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            max-width: 800px;
+        }
+
+        .help-section.hidden { display: none; }
+
+        .help-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .help-section h2 {
+            font-size: 20px;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .help-section-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            line-height: 1;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .help-section-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .help-content {
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        .help-content h2 {
+            font-size: 18px;
+            margin: 24px 0 12px 0;
+            color: var(--text-primary);
+        }
+
+        .help-content h2:first-child {
+            margin-top: 0;
+        }
+
+        .help-content p {
+            margin: 8px 0;
+        }
+
+        .help-content ul {
+            margin: 8px 0;
+            padding-left: 24px;
+        }
+
+        .help-content li {
+            margin: 4px 0;
+        }
+
+        .help-content code {
+            background: var(--bg-primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .help-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .help-content th,
+        .help-content td {
+            border: 1px solid var(--bg-border);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .help-content th {
+            background: var(--bg-primary);
+        }
+
+        .help-content { display: none; }
+        .help-content.active { display: block; }
+
+        /* ==================== Screen Reader Only ==================== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* ==================== Responsive ==================== */
+        @media (max-width: 1100px) {
+            .options { flex-wrap: wrap; gap: 10px; }
+            .option-group { flex: 0 1 auto; }
+        }
+
+        @media (max-width: 768px) {
+            .controls { flex-wrap: wrap; }
+            #themeToggle, #langToggle, #helpBtn { order: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NVDKVRX5"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+    <!-- SVG Icons -->
+    <svg style="display: none;">
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+        </symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </symbol>
+        <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </symbol>
+        <symbol id="icon-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </symbol>
+    </svg>
+
+    <!-- Help Modal -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="helpTitle">Help</h2>
+                <button class="modal-close" id="helpModalClose" aria-label="Close help dialog">&times;</button>
+            </div>
+            <div class="modal-body" id="helpModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-title">
+            <h1>Markdown Cleaner Viewer</h1>
+            <div class="author">by billy.jo</div>
+        </div>
+        <div class="controls">
+            <div class="options">
+                <div class="option-group">
+                    <label><input type="checkbox" id="addBlankBeforeHeading" aria-label="Add blank line before headings"><span data-i18n="addBlankBeforeHeading">Add blank before heading</span></label>
+                    <label><input type="checkbox" id="addBlankAfterHeading" aria-label="Add blank line after headings"><span data-i18n="addBlankAfterHeading">Add blank after heading</span></label>
+                </div>
+                <div class="option-group">
+                    <label><input type="checkbox" id="removeAllEmpty" aria-label="Remove all empty lines from markdown"><span data-i18n="removeAllEmpty">Remove all empty lines</span></label>
+                    <label><input type="checkbox" id="preserveSingle" checked aria-label="Preserve single empty line between paragraphs"><span data-i18n="preserveSingle">Preserve single empty line</span></label>
+                </div>
+                <div class="option-group">
+                    <label><input type="checkbox" id="trimLines" aria-label="Trim leading and trailing spaces from each line"><span data-i18n="trimLines">Trim leading/trailing spaces</span></label>
+                </div>
+            </div>
+            <button class="secondary icon-btn" id="clearBtn" data-i18n-title="clear" title="Clear" aria-label="Clear all input and output content">
+                <svg width="18" height="18"><use href="#icon-trash"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="copyBtn" data-i18n-title="copyResult" title="Copy result" aria-label="Copy cleaned result to clipboard">
+                <svg width="18" height="18"><use href="#icon-copy"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="saveBtn" data-i18n-title="saveFile" title="Save file" aria-label="Download result as Markdown file">
+                <svg width="18" height="18"><use href="#icon-download"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="themeToggle" data-i18n-title="toggleTheme" title="Toggle theme" aria-label="Toggle dark/light theme">
+                <svg width="18" height="18" id="themeIcon"><use href="#icon-moon"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="langToggle" data-i18n-title="toggleLanguage" title="Toggle language" aria-label="Toggle language between Korean and English">
+                <svg width="18" height="18"><use href="#icon-globe"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="helpBtn" data-i18n-title="help" title="Help" aria-label="Open help documentation">
+                <svg width="18" height="18"><use href="#icon-help"></use></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="panel" id="inputPanel">
+            <div class="panel-header">
+                <span data-i18n="original">Original</span>
+                <span class="stats" id="inputStats">0 lines</span>
+            </div>
+            <textarea id="input" data-i18n-placeholder="inputPlaceholder" placeholder="Paste Markdown content here... or drag and drop a file..." aria-label="Input markdown content to clean"></textarea>
+        </div>
+        <div class="divider" id="divider"></div>
+        <div class="panel" id="outputPanel">
+            <div class="panel-header">
+                <span data-i18n="result">Result</span>
+                <div class="panel-header-right">
+                    <div class="view-toggle">
+                        <button id="rawBtn" class="active" data-i18n="raw" aria-label="Show raw markdown text">Raw</button>
+                        <button id="viewerBtn" data-i18n="viewer" aria-label="Show rendered markdown preview">Viewer</button>
+                    </div>
+                    <span class="stats" id="outputStats">0 lines</span>
+                </div>
+            </div>
+            <textarea id="output" data-i18n-placeholder="outputPlaceholder" placeholder="Result will be displayed here..." readonly aria-label="Cleaned markdown result output"></textarea>
+            <div class="markdown-viewer" id="markdownViewer">
+                <div class="markdown-body" id="markdownBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section Container -->
+    <div class="container">
+        <!-- Help Section -->
+        <section class="help-section" id="helpSection">
+            <div class="help-section-header">
+                <h2 data-i18n="helpTitle">Help</h2>
+                <button class="help-section-close" id="helpSectionClose" aria-label="Close help section">&times;</button>
+            </div>
+        <div class="help-content markdown-body" id="helpContentEn" lang="en">
+## What is Markdown Cleaner Viewer (md-cleaner v1.0.0)? 
+
+A web-based tool for cleaning up messy Markdown documents from AI chat services (ChatGPT, Gemini, Claude, etc.) and previewing them in real-time.
+
+## Background
+
+When chatting with AI services like ChatGPT, Claude, or Gemini, the Markdown responses they generate often contain unnecessary blank lines between bullets. Manually removing these is tedious and time-consuming, so I created a tool to automatically clean them up.
+
+## Key Features
+
+- **Remove blank lines**: Remove unnecessary empty lines or preserve single empty lines
+- **Add blank around headings**: Add blank lines before/after headings for better readability
+- **Trim leading/trailing spaces**: Remove spaces at the beginning/end of each line
+- **Real-time preview**: Toggle between Raw and rendered views (with code highlighting)
+- **Drag and drop**: Just drop a Markdown file to auto-load
+- **Responsive design**: Supports various screen sizes
+- **Clipboard copy**: Copy results with one click
+- **File save**: Download results as .md file
+- **Theme toggle**: Dark/Light mode support
+- **Multi-language**: Korean/English toggle
+- **100% Client-side**: Works entirely in the browser, no data sent to servers
+
+## How to Use
+
+1. Paste Markdown text in the left panel or drag and drop a file
+2. Select options to convert to your desired format
+3. View results with Raw/Viewer toggle and copy or save as file
+4. Click 🌐 button to toggle Korean/English, 🌙/☀️ button to toggle dark/light mode
+
+## Option Descriptions
+
+| Option | Description |
+|--------|-------------|
+| Add blank before heading | Add empty line before heading (#, ##, etc.) |
+| Add blank after heading | Add empty line after heading |
+| Remove all empty lines | Remove all empty lines |
+| Preserve single empty line | Collapse consecutive empty lines to one |
+| Trim leading/trailing spaces | Remove spaces at beginning/end of each line |
+
+## Libraries Used
+
+This project uses the following open-source libraries:
+
+- [markdown-it](https://github.com/markdown-it/markdown-it) (v13.0.2) - Markdown parser (MIT License)
+- [highlight.js](https://highlightjs.org/) (v11.9.0) - Code syntax highlighting (BSD 3-Clause License)
+- [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) (v5.5.1) - GitHub style sheet (MIT License)
+
+## License
+
+This project is released under the MIT License.
+
+## Author
+
+**billy.jo** - [GitHub](https://github.com/billyjodev)
+        </div>
+        <div class="help-content markdown-body" id="helpContentKo" lang="ko">
+## Markdown Cleaner Viewer (md-cleaner v1.0.0)란? 
+
+AI 채팅 서비스(ChatGPT, Gemini, Claude 등)에서 받은 마크다운 문서를 깔끔하게 정리하고 실시간으로 미리볼 수 있는 웹 기반 도구입니다.
+
+## 배경
+
+ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성하는 마크다운 응답에는 블릿(bullet) 사이에 불필요한 공백 줄이 포함되어 있습니다. 이를 수동으로 제거하는 것은 번거롭고 시간이 오래 걸리기 때문에, 자동으로 정리해주는 도구를 만들게 되었습니다.
+
+## 주요 기능
+
+- **공백 라인 제거**: 불필요한 빈 줄 제거 또는 단일 공백 줄 유지
+- **제목 주변 공백 추가**: 제목 앞/뒤에 가독성을 위한 공백 추가
+- **행 앞뒤 공백 제거**: 각 줄의 시작/끝 공백 제거
+- **실시간 미리보기**: Raw 뷰와 렌더링된 뷰 전환 지원 (코드 하이라이팅 포함)
+- **드래그 앤 드롭**: 마크다운 파일을 끌어다 놓기만 하면 자동 로드
+- **반응형 디자인**: 다양한 화면 크기 지원
+- **클립보드 복사**: 결과를 한 번에 복사
+- **파일 저장**: 결과를 .md 파일로 다운로드
+- **테마 전환**: 다크/라이트 모드 지원
+- **다국어 지원**: 한글/영문 전환 기능
+- **100% 클라이언트 사이드**: 서버에 데이터 전송 없이 브라우저에서만 작동
+
+## 사용 방법
+
+1. 왼쪽 패널에 마크다운 텍스트를 붙여넣거나 파일을 드래그 앤 드롭
+2. 옵션을 선택하여 원하는 형식으로 변환
+3. Raw/Viewer 토글로 결과를 확인하고 복사 또는 파일로 저장
+4. 🌐 버튼으로 한글/영문 전환, 🌙/☀️ 버튼으로 다크/라이트 모드 전환
+
+## 옵션 설명
+
+| 옵션 | 설명 |
+|------|------|
+| 제목 앞 공백 추가 | 제목(#, ##, etc.) 앞에 빈 줄 추가 |
+| 제목 뒤 공백 추가 | 제목 뒤에 빈 줄 추가 |
+| 모든 공백 라인 제거 | 모든 빈 줄 제거 |
+| 단일 공백 라인 유지 | 연속된 빈 줄을 하나로 압축 |
+| 행 앞뒤 공백 제거 | 각 줄의 앞뒤 공백 제거 |
+
+## 사용 라이브러리
+
+이 프로젝트는 다음 오픈소스 라이브러리를 사용합니다:
+
+- [markdown-it](https://github.com/markdown-it/markdown-it) (v13.0.2) - 마크다운 파서 (MIT License)
+- [highlight.js](https://highlightjs.org/) (v11.9.0) - 코드 문법 강조 (BSD 3-Clause License)
+- [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) (v5.5.1) - GitHub 스타일 시트 (MIT License)
+
+## 라이선스
+
+이 프로젝트는 MIT License로 공개됩니다.
+
+## 작성자
+
+**billy.jo** - [GitHub](https://github.com/billyjodev)
+        </div>
+    </section>
+    </div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // ==================== Constants ====================
+            const CONFIG = {
+                COPY_FEEDBACK_DELAY: 1500,
+                HELP_AUTO_CLOSE_DELAY: 2000,
+                HELP_BTN_COOLDOWN: 100,
+                MIN_PANEL_PERCENT: 10,
+                MAX_PANEL_PERCENT: 90,
+                SUCCESS_COLOR: '#4ade80',
+                THEMES: { DARK: 'dark', LIGHT: 'light' },
+                ICON_IDS: { MOON: '#icon-moon', SUN: '#icon-sun' },
+                LANGUAGES: { EN: 'en', KO: 'ko' }
+            };
+
+            const PATTERNS = {
+                HEADING: /^#{1,6}\s/,
+                EXTRACT_LINES: /(\d+)/
+            };
+
+            const STORAGE_KEYS = {
+                THEME: 'mdcleaner-theme',
+                CHECKBOXES: 'mdcleaner-checkboxes',
+                LANGUAGE: 'mdcleaner-language'
+            };
+
+            const DEFAULT_CHECKBOX_STATE = {
+                addBlankBeforeHeading: false,
+                addBlankAfterHeading: false,
+                removeAllEmpty: false,
+                preserveSingle: true,
+                trimLines: false
+            };
+
+            // ==================== Translations ====================
+            const TRANSLATIONS = {
+                en: {
+                    addBlankBeforeHeading: 'Add blank before heading',
+                    addBlankAfterHeading: 'Add blank after heading',
+                    removeAllEmpty: 'Remove all empty lines',
+                    preserveSingle: 'Preserve single empty line',
+                    trimLines: 'Trim leading/trailing spaces',
+                    toggleTheme: 'Toggle theme',
+                    toggleLanguage: 'Toggle language (한글/English)',
+                    clear: 'Clear',
+                    copyResult: 'Copy result',
+                    saveFile: 'Save file',
+                    help: 'Help',
+                    helpTitle: 'Help',
+                    original: 'Original',
+                    result: 'Result',
+                    raw: 'Raw',
+                    viewer: 'Viewer',
+                    inputPlaceholder: 'Paste Markdown content here... or drag and drop a file...',
+                    outputPlaceholder: 'Result will be displayed here...',
+                    lines: 'lines',
+                    copied: 'Copied!',
+                    saved: 'Saved!',
+                    storageSaveFailed: 'Failed to save to localStorage:',
+                    storageLoadFailed: 'Failed to load from localStorage:'
+                },
+                ko: {
+                    addBlankBeforeHeading: '제목 앞 공백 추가',
+                    addBlankAfterHeading: '제목 뒤 공백 추가',
+                    removeAllEmpty: '모든 공백 라인 제거',
+                    preserveSingle: '단일 공백 라인 유지',
+                    trimLines: '행 앞뒤 공백 제거',
+                    toggleTheme: '테마 전환',
+                    toggleLanguage: '언어 전환 (한글/English)',
+                    clear: '지우기',
+                    copyResult: '결과 복사',
+                    saveFile: '파일 저장',
+                    help: '도움말',
+                    helpTitle: '도움말',
+                    original: '원본',
+                    result: '결과',
+                    raw: 'Raw',
+                    viewer: 'Viewer',
+                    inputPlaceholder: '여기에 Markdown 내용을 붙여넣으세요... 또는 파일을 끌어다 놓으세요...',
+                    outputPlaceholder: '결과가 여기에 표시됩니다...',
+                    lines: '줄',
+                    copied: '복사됨!',
+                    saved: '저장됨!',
+                    storageSaveFailed: 'localStorage 저장 실패:',
+                    storageLoadFailed: 'localStorage 로드 실패:'
+                }
+            };
+
+            // ==================== Storage Module ====================
+            const Storage = {
+                save(key, value) {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(value));
+                    } catch (e) {
+                        console.warn(TRANSLATIONS[Language.current].storageSaveFailed, e);
+                    }
+                },
+                load(key, defaultValue) {
+                    try {
+                        const item = localStorage.getItem(key);
+                        return item !== null ? JSON.parse(item) : defaultValue;
+                    } catch (e) {
+                        console.warn(TRANSLATIONS[Language.current].storageLoadFailed, e);
+                        return defaultValue;
+                    }
+                }
+            };
+
+            // ==================== Language Module ====================
+            const Language = {
+                current: CONFIG.LANGUAGES.EN,
+
+                init() { this.load(); },
+
+                set(language) {
+                    this.current = language;
+                    document.documentElement.lang = language;
+                    this.updateUI();
+                    HelpSection.updateVisibility();
+                    Storage.save(STORAGE_KEYS.LANGUAGE, language);
+                },
+
+                toggle() {
+                    this.set(this.current === CONFIG.LANGUAGES.EN ? CONFIG.LANGUAGES.KO : CONFIG.LANGUAGES.EN);
+                },
+
+                get(key) { return TRANSLATIONS[this.current]?.[key] || key; },
+
+                updateUI() {
+                    // Update text content
+                    document.querySelectorAll('[data-i18n]').forEach(el => {
+                        el.textContent = this.get(el.dataset.i18n);
+                    });
+
+                    // Update placeholders
+                    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                        el.placeholder = this.get(el.dataset.i18nPlaceholder);
+                    });
+
+                    // Update button titles
+                    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                        el.title = this.get(el.dataset.i18nTitle);
+                    });
+
+                    this.updateStatsFormat();
+                },
+
+                updateStatsFormat() {
+                    const linesText = this.get('lines');
+                    ['inputStats', 'outputStats'].forEach(id => {
+                        const el = document.getElementById(id);
+                        const num = el.textContent.match(PATTERNS.EXTRACT_LINES)?.[0] || '0';
+                        el.textContent = `${num} ${linesText}`;
+                    });
+                },
+
+                load() {
+                    const saved = Storage.load(STORAGE_KEYS.LANGUAGE, CONFIG.LANGUAGES.EN);
+                    this.set(saved);
+                }
+            };
+
+            // ==================== Help Section Module ====================
+            const HelpSection = {
+                dom: {},
+                autoCloseTimer: null,
+                isClickingHelpBtn: false,
+
+                init() {
+                    this.cacheDOM();
+                    this.bindEvents();
+                    this.renderMarkdown();
+                    this.updateVisibility();
+                    this.scheduleAutoClose();
+                },
+
+                cacheDOM() {
+                    this.dom.section = document.getElementById('helpSection');
+                    this.dom.contentEn = document.getElementById('helpContentEn');
+                    this.dom.contentKo = document.getElementById('helpContentKo');
+                    this.dom.closeBtn = document.getElementById('helpSectionClose');
+                    this.dom.helpBtn = document.getElementById('helpBtn');
+                },
+
+                bindEvents() {
+                    this.dom.closeBtn.addEventListener('click', () => this.hide());
+                    this.dom.helpBtn?.addEventListener('click', () => {
+                        this.isClickingHelpBtn = true;
+                        setTimeout(() => { this.isClickingHelpBtn = false; }, CONFIG.HELP_BTN_COOLDOWN);
+                    });
+                    document.addEventListener('click', (e) => this.handleBackdropClick(e));
+                },
+
+                handleBackdropClick(e) {
+                    if (this.isClickingHelpBtn) return;
+                    if (this.dom.section && !this.dom.section.classList.contains('hidden') &&
+                        !this.dom.section.contains(e.target)) {
+                        this.hide();
+                    }
+                },
+
+                renderMarkdown() {
+                    [this.dom.contentEn, this.dom.contentKo].forEach(el => {
+                        if (el) el.innerHTML = md.render(el.textContent);
+                    });
+                },
+
+                updateVisibility() {
+                    const isKo = Language.current === CONFIG.LANGUAGES.KO;
+                    this.dom.contentEn?.classList.toggle('active', !isKo);
+                    this.dom.contentKo?.classList.toggle('active', isKo);
+                },
+
+                scheduleAutoClose() {
+                    this.autoCloseTimer = setTimeout(() => this.hide(), CONFIG.HELP_AUTO_CLOSE_DELAY);
+                },
+
+                show() {
+                    this.clearAutoClose();
+                    this.dom.section.classList.remove('hidden');
+                    this.dom.section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                },
+
+                hide() {
+                    this.clearAutoClose();
+                    this.dom.section.classList.add('hidden');
+                },
+
+                clearAutoClose() {
+                    if (this.autoCloseTimer) {
+                        clearTimeout(this.autoCloseTimer);
+                        this.autoCloseTimer = null;
+                    }
+                }
+            };
+
+            // ==================== Modal Module ====================
+            const Modal = {
+                showHelp() {
+                    HelpSection.show();
+                }
+            };
+
+            // ==================== Theme Module ====================
+            const Theme = {
+                stylesheets: {},
+
+                init() {
+                    this.stylesheets = {
+                        markdownDark: document.getElementById('markdown-dark'),
+                        markdownLight: document.getElementById('markdown-light'),
+                        hljsDark: document.getElementById('hljs-dark'),
+                        hljsLight: document.getElementById('hljs-light')
+                    };
+                    this.load();
+                },
+
+                set(theme) {
+                    document.documentElement.dataset.theme = theme;
+                    const isLight = theme === CONFIG.THEMES.LIGHT;
+
+                    document.querySelector('#themeIcon use').setAttribute('href',
+                        isLight ? CONFIG.ICON_IDS.MOON : CONFIG.ICON_IDS.SUN);
+
+                    Object.values(this.stylesheets).forEach((sheet, i) => {
+                        sheet.disabled = (i % 2 === 0) === isLight;
+                    });
+
+                    Storage.save(STORAGE_KEYS.THEME, theme);
+                },
+
+                toggle() {
+                    const current = document.documentElement.dataset.theme || CONFIG.THEMES.DARK;
+                    this.set(current === CONFIG.THEMES.LIGHT ? CONFIG.THEMES.DARK : CONFIG.THEMES.LIGHT);
+                },
+
+                load() {
+                    const saved = Storage.load(STORAGE_KEYS.THEME, CONFIG.THEMES.DARK);
+                    this.set(saved);
+                }
+            };
+
+            // ==================== Markdown Processor ====================
+            const MarkdownProcessor = {
+                isEmptyLine(line) { return line.trim() === ''; },
+                isHeading(line) { return PATTERNS.HEADING.test(line); },
+
+                removeEmptyLines(lines, settings) {
+                    const result = [];
+                    let emptyCount = 0;
+
+                    for (const line of lines) {
+                        if (this.isEmptyLine(line)) {
+                            const shouldAdd = !settings.removeAllEmpty &&
+                                (!settings.preserveSingle || emptyCount === 0);
+                            if (shouldAdd) { emptyCount++; result.push(''); }
+                        } else {
+                            emptyCount = 0;
+                            result.push(settings.trimLines ? line.trimStart() : line);
+                        }
+                    }
+
+                    while (result.length && this.isEmptyLine(result.at(-1))) result.pop();
+                    return result;
+                },
+
+                addBlankAroundHeadings(lines, before, after) {
+                    if (!before && !after) return lines;
+
+                    const result = [];
+                    for (let i = 0; i < lines.length; i++) {
+                        const isHeading = this.isHeading(lines[i]);
+
+                        if (before && isHeading && i > 0 && !this.isEmptyLine(lines[i - 1])) {
+                            result.push('');
+                        }
+                        result.push(lines[i]);
+                        if (after && isHeading && i < lines.length - 1 && !this.isEmptyLine(lines[i + 1])) {
+                            result.push('');
+                        }
+                    }
+                    return result;
+                },
+
+                process(text, settings) {
+                    let lines = text.split('\n');
+
+                    if (settings.trimLines) {
+                        lines = lines.map(line => line.trimEnd());
+                    }
+
+                    lines = this.removeEmptyLines(lines, settings);
+                    lines = this.addBlankAroundHeadings(lines, settings.addBlankBeforeHeading, settings.addBlankAfterHeading);
+
+                    return lines.join('\n');
+                }
+            };
+
+            // ==================== Markdown-it Initialization ====================
+            const md = window.markdownit({
+                html: true,
+                linkify: true,
+                typographer: true,
+                highlight: (str, lang) => {
+                    if (lang && hljs.getLanguage(lang)) {
+                        try { return hljs.highlight(str, { language: lang }).value; } catch {}
+                    }
+                    return '';
+                }
+            });
+
+            // ==================== App ====================
+            const App = {
+                dom: {},
+                viewMode: 'raw',
+
+                // ==================== Initialization ====================
+                init() {
+                    this.preventDefaultDragDrop();
+                    this.cacheDOM();
+                    this.loadSettings();
+                    this.bindEvents();
+                    this.bindUIActions();
+                    this.bindInteractions();
+                    this.updateStats();
+                },
+
+                preventDefaultDragDrop() {
+                    window.addEventListener('dragover', e => e.preventDefault());
+                    window.addEventListener('drop', e => e.preventDefault());
+                },
+
+                cacheDOM() {
+                    const $ = id => document.getElementById(id);
+                    this.dom = {
+                        input: $('input'),
+                        output: $('output'),
+                        inputPanel: $('inputPanel'),
+                        inputStats: $('inputStats'),
+                        outputStats: $('outputStats'),
+                        divider: $('divider'),
+                        // Buttons
+                        clearBtn: $('clearBtn'),
+                        copyBtn: $('copyBtn'),
+                        saveBtn: $('saveBtn'),
+                        rawBtn: $('rawBtn'),
+                        viewerBtn: $('viewerBtn'),
+                        themeToggle: $('themeToggle'),
+                        themeIcon: $('themeIcon'),
+                        langToggle: $('langToggle'),
+                        helpBtn: $('helpBtn'),
+                        // Viewer
+                        markdownViewer: $('markdownViewer'),
+                        markdownBody: $('markdownBody'),
+                        // Checkboxes
+                        checkboxes: {
+                            addBlankBeforeHeading: $('addBlankBeforeHeading'),
+                            addBlankAfterHeading: $('addBlankAfterHeading'),
+                            removeAllEmpty: $('removeAllEmpty'),
+                            preserveSingle: $('preserveSingle'),
+                            trimLines: $('trimLines'),
+                        }
+                    };
+                },
+
+                loadSettings() {
+                    Theme.init();
+                    Language.init();
+                    HelpSection.init();
+
+                    const saved = Storage.load(STORAGE_KEYS.CHECKBOXES, DEFAULT_CHECKBOX_STATE);
+                    Object.entries(saved).forEach(([key, value]) => {
+                        if (this.dom.checkboxes[key]) this.dom.checkboxes[key].checked = value;
+                    });
+                },
+
+                // ==================== Settings & State ====================
+                getSettings() {
+                    return Object.fromEntries(
+                        Object.entries(this.dom.checkboxes).map(([k, v]) => [k, v.checked])
+                    );
+                },
+
+                saveCheckboxes() {
+                    Storage.save(STORAGE_KEYS.CHECKBOXES, this.getSettings());
+                },
+
+                // ==================== Output Processing ====================
+                countLines(text) { return text ? text.split('\n').length : 0; },
+
+                updateStats() {
+                    const linesText = Language.get('lines');
+                    this.dom.inputStats.textContent = `${this.countLines(this.dom.input.value)} ${linesText}`;
+                    this.dom.outputStats.textContent = `${this.countLines(this.dom.output.value)} ${linesText}`;
+                },
+
+                renderViewer() {
+                    if (this.viewMode === 'viewer') {
+                        this.dom.markdownBody.innerHTML = md.render(this.dom.output.value);
+                    }
+                },
+
+                updateOutput() {
+                    this.dom.output.value = MarkdownProcessor.process(this.dom.input.value, this.getSettings());
+                    this.updateStats();
+                    this.renderViewer();
+                },
+
+                setViewMode(mode) {
+                    this.viewMode = mode;
+                    this.dom.rawBtn.classList.toggle('active', mode === 'raw');
+                    this.dom.viewerBtn.classList.toggle('active', mode === 'viewer');
+                    this.dom.output.style.display = mode === 'raw' ? '' : 'none';
+                    this.dom.markdownViewer.classList.toggle('active', mode === 'viewer');
+                    if (mode === 'viewer') this.renderViewer();
+                },
+
+                // ==================== UI Actions ====================
+                bindUIActions() {
+                    // View toggle buttons
+                    this.dom.rawBtn.addEventListener('click', () => this.setViewMode('raw'));
+                    this.dom.viewerBtn.addEventListener('click', () => this.setViewMode('viewer'));
+
+                    // Theme & Language toggles
+                    this.dom.themeToggle.addEventListener('click', () => Theme.toggle());
+                    this.dom.langToggle.addEventListener('click', () => Language.toggle());
+
+                    // Clear button
+                    this.dom.clearBtn.addEventListener('click', () => this.handleClear());
+
+                    // Copy button
+                    this.dom.copyBtn.addEventListener('click', () => this.handleCopy());
+
+                    // Save button
+                    this.dom.saveBtn.addEventListener('click', () => this.handleSave());
+
+                    // Help button
+                    this.dom.helpBtn.addEventListener('click', () => Modal.showHelp());
+                },
+
+                handleClear() {
+                    this.dom.input.value = '';
+                    this.dom.output.value = '';
+                    this.updateStats();
+                    this.dom.input.focus();
+                },
+
+                async handleCopy() {
+                    if (!this.dom.output.value) return;
+                    await navigator.clipboard.writeText(this.dom.output.value);
+                    this.showButtonFeedback(this.dom.copyBtn, Language.get('copied'));
+                },
+
+                handleSave() {
+                    if (!this.dom.output.value) return;
+                    this.downloadFile(this.dom.output.value, 'cleaned-markdown.md');
+                    this.showButtonFeedback(this.dom.saveBtn, Language.get('saved'));
+                },
+
+                downloadFile(content, filename) {
+                    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                },
+
+                showButtonFeedback(button, text) {
+                    const originalTitle = button.title;
+                    button.title = text;
+                    button.style.color = CONFIG.SUCCESS_COLOR;
+                    setTimeout(() => {
+                        button.title = originalTitle;
+                        button.style.color = '';
+                    }, CONFIG.COPY_FEEDBACK_DELAY);
+                },
+
+                // ==================== Interactions ====================
+                bindEvents() {
+                    // Input changes
+                    this.dom.input.addEventListener('input', () => this.updateOutput());
+
+                    // Checkbox changes
+                    Object.values(this.dom.checkboxes).forEach(checkbox => {
+                        checkbox.addEventListener('change', () => {
+                            this.updateOutput();
+                            this.saveCheckboxes();
+                        });
+                    });
+                },
+
+                bindInteractions() {
+                    this.setupDividerDrag();
+                    this.setupDragDrop();
+                },
+
+                setupDividerDrag() {
+                    let isDragging = false;
+                    const mainEl = document.querySelector('.main');
+                    const firstPanel = document.querySelector('.panel:first-child');
+
+                    const startDrag = () => {
+                        isDragging = true;
+                        document.body.style.cursor = 'col-resize';
+                        document.body.style.userSelect = 'none';
+                    };
+
+                    const endDrag = () => {
+                        if (isDragging) {
+                            isDragging = false;
+                            document.body.style.cursor = '';
+                            document.body.style.userSelect = '';
+                        }
+                    };
+
+                    const onDrag = (e) => {
+                        if (!isDragging) return;
+                        const { left, width } = mainEl.getBoundingClientRect();
+                        const percentage = ((e.clientX - left) / width) * 100;
+                        if (percentage >= CONFIG.MIN_PANEL_PERCENT && percentage <= CONFIG.MAX_PANEL_PERCENT) {
+                            firstPanel.style.flex = `0 0 ${percentage}%`;
+                        }
+                    };
+
+                    this.dom.divider.addEventListener('mousedown', startDrag);
+                    document.addEventListener('mousemove', onDrag);
+                    document.addEventListener('mouseup', endDrag);
+                },
+
+                setupDragDrop() {
+                    const panel = this.dom.inputPanel;
+
+                    panel.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        panel.classList.add('drag-over');
+                    });
+
+                    panel.addEventListener('dragleave', () => {
+                        panel.classList.remove('drag-over');
+                    });
+
+                    panel.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        panel.classList.remove('drag-over');
+                        const file = e.dataTransfer.files[0];
+                        if (!file) return;
+                        this.loadFile(file);
+                    });
+                },
+
+                loadFile(file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.dom.input.value = e.target.result;
+                        this.updateOutput();
+                    };
+                    reader.readAsText(file);
+                }
+            };
+
+            App.init();
+        })();
+    </script>
+</body>
+</html>
