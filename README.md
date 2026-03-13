@@ -1,4 +1,4 @@
-# Markdown Cleaner Viewer v1.0.0
+# Markdown Cleaner Viewer v1.1.0
 
 [English](#english) | [한국어](#korean)
 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -8,13 +9,13 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-NVDKVRX5');</script>
     <!-- End Google Tag Manager -->
-    <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://billyjodev.github.io/md-cleaner/">
     <link rel="alternate" hreflang="en" href="https://billyjodev.github.io/md-cleaner/" />
     <link rel="alternate" hreflang="ko" href="https://billyjodev.github.io/md-cleaner/?lang=ko" />
     <link rel="alternate" hreflang="x-default" href="https://billyjodev.github.io/md-cleaner/" />
-    <title>Markdown Cleaner Viewer v1.0.0 | Online Markdown Whitespace Trimmer & Previewer</title>
+    <title>Markdown Cleaner Viewer v1.1.0 | Online Markdown Whitespace Trimmer & Previewer</title>
     <meta name="description" content="Clean up messy Markdown effortlessly. Markdown Cleaner Viewer(md-cleaner)) trims unnecessary blank lines and trailing whitespaces with a real-time GitHub-style preview.">
     <meta name="keywords" content="md-cleaner, markdown cleaner viewer, trim markdown, markdown optimizer, format markdown, online markdown viewer, blank line remover">
     <meta name="author" content="billyjodev">
@@ -106,6 +107,7 @@
 
         /* ==================== Reset & Base ==================== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -121,14 +123,20 @@
             background: var(--bg-secondary);
             padding: 15px 20px;
             border-bottom: 1px solid var(--bg-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: grid;
+            grid-template-areas:
+                "title options"
+                "controls options";
+            grid-template-columns: auto 1fr;
+            gap: 8px 20px;
         }
 
         .header-title {
+            grid-area: title;
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
+            align-items: baseline;
+            gap: 8px;
         }
 
         h1 { font-size: 18px; font-weight: 500; }
@@ -136,21 +144,26 @@
         .author {
             font-size: 11px;
             color: var(--text-secondary);
-            margin-top: 2px;
         }
 
         /* ==================== Controls ==================== */
         .controls {
+            grid-area: controls;
             display: flex;
             gap: 10px;
             align-items: flex-start;
         }
 
         .options {
-            display: flex;
+            grid-area: options;
+            display: none;
             gap: 20px;
             font-size: 13px;
-            min-height: 54px;
+            align-self: center;
+        }
+
+        .options.expanded {
+            display: flex;
         }
 
         .option-group {
@@ -191,11 +204,14 @@
         button.secondary:hover { background: var(--bg-border-hover); }
 
         .icon-btn {
-            padding: 8px 12px;
+            padding: 7px 11px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
+
+        .icon-btn svg { width: 16px; height: 16px; }
+        #optionsToggleBtn { display: flex; }
 
         /* ==================== Main Layout ==================== */
         body {
@@ -208,6 +224,7 @@
             display: flex;
             flex: 1;
             overflow: hidden;
+            width: 100%;
         }
 
         .container {
@@ -526,15 +543,63 @@
             border: 0;
         }
 
+        /* ==================== Mobile Tab Bar ==================== */
+        .mobile-tab-bar {
+            display: none;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--bg-border);
+        }
+
+        .mobile-tab {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .mobile-tab.active {
+            background: transparent;
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .mobile-tab:hover:not(.active) {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
         /* ==================== Responsive ==================== */
-        @media (max-width: 1100px) {
+        @media (max-width: 950px) {
+            header {
+                grid-template-areas:
+                    "title"
+                    "options"
+                    "controls";
+                grid-template-columns: 1fr;
+            }
             .options { flex-wrap: wrap; gap: 10px; }
             .option-group { flex: 0 1 auto; }
         }
 
-        @media (max-width: 768px) {
+        @media (min-width: 481px) {
+            .mobile-tab-bar { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .mobile-tab-bar { display: flex; }
+            .panel { display: none; }
+            .panel.mobile-active { display: flex; width: 100%; }
+            .divider { display: none; }
+            textarea { font-size: 16px; }
+            .icon-btn { padding: 12px 14px; min-width: 44px; min-height: 44px; }
             .controls { flex-wrap: wrap; }
-            #themeToggle, #langToggle, #helpBtn { order: 1; }
+            .help-section { padding: 16px; }
+            .options.expanded { flex-wrap: wrap; width: 100%; }
         }
     </style>
 </head>
@@ -579,6 +644,10 @@
             <line x1="2" y1="12" x2="22" y2="12"></line>
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
         </symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
         <symbol id="icon-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"></circle>
             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
@@ -603,28 +672,34 @@
             <h1>Markdown Cleaner Viewer</h1>
             <div class="author">by billy.jo</div>
         </div>
-        <div class="controls">
-            <div class="options">
-                <div class="option-group">
-                    <label><input type="checkbox" id="addBlankBeforeHeading" aria-label="Add blank line before headings"><span data-i18n="addBlankBeforeHeading">Add blank before heading</span></label>
-                    <label><input type="checkbox" id="addBlankAfterHeading" aria-label="Add blank line after headings"><span data-i18n="addBlankAfterHeading">Add blank after heading</span></label>
-                </div>
-                <div class="option-group">
-                    <label><input type="checkbox" id="removeAllEmpty" aria-label="Remove all empty lines from markdown"><span data-i18n="removeAllEmpty">Remove all empty lines</span></label>
-                    <label><input type="checkbox" id="preserveSingle" checked aria-label="Preserve single empty line between paragraphs"><span data-i18n="preserveSingle">Preserve single empty line</span></label>
-                </div>
-                <div class="option-group">
-                    <label><input type="checkbox" id="trimLines" aria-label="Trim leading and trailing spaces from each line"><span data-i18n="trimLines">Trim leading/trailing spaces</span></label>
-                </div>
+        <div class="options expanded">
+            <div class="option-group">
+                <label><input type="checkbox" id="addBlankBeforeHeading" aria-label="Add blank line before headings"><span data-i18n="addBlankBeforeHeading">Add blank before heading</span></label>
+                <label><input type="checkbox" id="addBlankAfterHeading" aria-label="Add blank line after headings"><span data-i18n="addBlankAfterHeading">Add blank after heading</span></label>
             </div>
-            <button class="secondary icon-btn" id="clearBtn" data-i18n-title="clear" title="Clear" aria-label="Clear all input and output content">
-                <svg width="18" height="18"><use href="#icon-trash"></use></svg>
+            <div class="option-group">
+                <label><input type="checkbox" id="removeAllEmpty" aria-label="Remove all empty lines from markdown"><span data-i18n="removeAllEmpty">Remove all empty lines</span></label>
+                <label><input type="checkbox" id="preserveSingle" checked aria-label="Preserve single empty line between paragraphs"><span data-i18n="preserveSingle">Preserve single empty line</span></label>
+            </div>
+            <div class="option-group">
+                <label><input type="checkbox" id="trimLines" aria-label="Trim leading and trailing spaces from each line"><span data-i18n="trimLines">Trim leading/trailing spaces</span></label>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="secondary icon-btn" id="optionsToggleBtn"
+                aria-expanded="true" aria-label="Toggle options">
+                <svg width="18" height="18"><use href="#icon-eye"></use></svg>
             </button>
+            <input type="file" id="fileInput" accept=".md,.txt,.markdown" style="display:none">
+            <button class="secondary icon-btn" id="fileInputBtn" title="Open file" aria-label="Open markdown file">&#128194;</button>
             <button class="secondary icon-btn" id="copyBtn" data-i18n-title="copyResult" title="Copy result" aria-label="Copy cleaned result to clipboard">
                 <svg width="18" height="18"><use href="#icon-copy"></use></svg>
             </button>
             <button class="secondary icon-btn" id="saveBtn" data-i18n-title="saveFile" title="Save file" aria-label="Download result as Markdown file">
                 <svg width="18" height="18"><use href="#icon-download"></use></svg>
+            </button>
+            <button class="secondary icon-btn" id="clearBtn" data-i18n-title="clear" title="Clear" aria-label="Clear all input and output content">
+                <svg width="18" height="18"><use href="#icon-trash"></use></svg>
             </button>
             <button class="secondary icon-btn" id="themeToggle" data-i18n-title="toggleTheme" title="Toggle theme" aria-label="Toggle dark/light theme">
                 <svg width="18" height="18" id="themeIcon"><use href="#icon-moon"></use></svg>
@@ -637,6 +712,12 @@
             </button>
         </div>
     </header>
+
+    <!-- Mobile Tab Bar -->
+    <div class="mobile-tab-bar">
+        <button id="mobileTabInput" class="mobile-tab active">Input</button>
+        <button id="mobileTabOutput" class="mobile-tab">Output</button>
+    </div>
 
     <!-- Main Content -->
     <div class="main">
@@ -675,7 +756,7 @@
                 <button class="help-section-close" id="helpSectionClose" aria-label="Close help section">&times;</button>
             </div>
         <div class="help-content markdown-body" id="helpContentEn" lang="en">
-## What is Markdown Cleaner Viewer (md-cleaner v1.0.0)? 
+## What is Markdown Cleaner Viewer (md-cleaner v1.1.0)? 
 
 A web-based tool for cleaning up messy Markdown documents from AI chat services (ChatGPT, Gemini, Claude, etc.) and previewing them in real-time.
 
@@ -731,7 +812,7 @@ This project is released under the MIT License.
 **billy.jo** - [GitHub](https://github.com/billyjodev)
         </div>
         <div class="help-content markdown-body" id="helpContentKo" lang="ko">
-## Markdown Cleaner Viewer (md-cleaner v1.0.0)란? 
+## Markdown Cleaner Viewer (md-cleaner v1.1.0)란? 
 
 AI 채팅 서비스(ChatGPT, Gemini, Claude 등)에서 받은 마크다운 문서를 깔끔하게 정리하고 실시간으로 미리볼 수 있는 웹 기반 도구입니다.
 
@@ -797,7 +878,6 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
             const CONFIG = {
                 COPY_FEEDBACK_DELAY: 1500,
                 HELP_AUTO_CLOSE_DELAY: 2000,
-                HELP_BTN_COOLDOWN: 100,
                 MIN_PANEL_PERCENT: 10,
                 MAX_PANEL_PERCENT: 90,
                 SUCCESS_COLOR: '#4ade80',
@@ -807,8 +887,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
             };
 
             const PATTERNS = {
-                HEADING: /^#{1,6}\s/,
-                EXTRACT_LINES: /(\d+)/
+                HEADING: /^#{1,6}\s/
             };
 
             const STORAGE_KEYS = {
@@ -920,30 +999,14 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                 get(key) { return TRANSLATIONS[this.current]?.[key] || key; },
 
                 updateUI() {
-                    // Update text content
                     document.querySelectorAll('[data-i18n]').forEach(el => {
                         el.textContent = this.get(el.dataset.i18n);
                     });
-
-                    // Update placeholders
                     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                         el.placeholder = this.get(el.dataset.i18nPlaceholder);
                     });
-
-                    // Update button titles
                     document.querySelectorAll('[data-i18n-title]').forEach(el => {
                         el.title = this.get(el.dataset.i18nTitle);
-                    });
-
-                    this.updateStatsFormat();
-                },
-
-                updateStatsFormat() {
-                    const linesText = this.get('lines');
-                    ['inputStats', 'outputStats'].forEach(id => {
-                        const el = document.getElementById(id);
-                        const num = el.textContent.match(PATTERNS.EXTRACT_LINES)?.[0] || '0';
-                        el.textContent = `${num} ${linesText}`;
                     });
                 },
 
@@ -957,7 +1020,6 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
             const HelpSection = {
                 dom: {},
                 autoCloseTimer: null,
-                isClickingHelpBtn: false,
 
                 init() {
                     this.cacheDOM();
@@ -977,19 +1039,13 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
 
                 bindEvents() {
                     this.dom.closeBtn.addEventListener('click', () => this.hide());
-                    this.dom.helpBtn?.addEventListener('click', () => {
-                        this.isClickingHelpBtn = true;
-                        setTimeout(() => { this.isClickingHelpBtn = false; }, CONFIG.HELP_BTN_COOLDOWN);
+                    this.dom.helpBtn?.addEventListener('click', (e) => e.stopPropagation());
+                    document.addEventListener('click', (e) => {
+                        if (!this.dom.section.classList.contains('hidden') &&
+                            !this.dom.section.contains(e.target)) {
+                            this.hide();
+                        }
                     });
-                    document.addEventListener('click', (e) => this.handleBackdropClick(e));
-                },
-
-                handleBackdropClick(e) {
-                    if (this.isClickingHelpBtn) return;
-                    if (this.dom.section && !this.dom.section.classList.contains('hidden') &&
-                        !this.dom.section.contains(e.target)) {
-                        this.hide();
-                    }
                 },
 
                 renderMarkdown() {
@@ -1024,13 +1080,6 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                         clearTimeout(this.autoCloseTimer);
                         this.autoCloseTimer = null;
                     }
-                }
-            };
-
-            // ==================== Modal Module ====================
-            const Modal = {
-                showHelp() {
-                    HelpSection.show();
                 }
             };
 
@@ -1089,7 +1138,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                             if (shouldAdd) { emptyCount++; result.push(''); }
                         } else {
                             emptyCount = 0;
-                            result.push(settings.trimLines ? line.trimStart() : line);
+                            result.push(line);
                         }
                     }
 
@@ -1119,7 +1168,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                     let lines = text.split('\n');
 
                     if (settings.trimLines) {
-                        lines = lines.map(line => line.trimEnd());
+                        lines = lines.map(line => line.trim());
                     }
 
                     lines = this.removeEmptyLines(lines, settings);
@@ -1182,6 +1231,11 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                         themeIcon: $('themeIcon'),
                         langToggle: $('langToggle'),
                         helpBtn: $('helpBtn'),
+                        fileInputBtn: $('fileInputBtn'),
+                        fileInput: $('fileInput'),
+                        optionsToggleBtn: $('optionsToggleBtn'),
+                        mobileTabInput: $('mobileTabInput'),
+                        mobileTabOutput: $('mobileTabOutput'),
                         // Viewer
                         markdownViewer: $('markdownViewer'),
                         markdownBody: $('markdownBody'),
@@ -1256,7 +1310,10 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
 
                     // Theme & Language toggles
                     this.dom.themeToggle.addEventListener('click', () => Theme.toggle());
-                    this.dom.langToggle.addEventListener('click', () => Language.toggle());
+                    this.dom.langToggle.addEventListener('click', () => {
+                        Language.toggle();
+                        this.updateStats();
+                    });
 
                     // Clear button
                     this.dom.clearBtn.addEventListener('click', () => this.handleClear());
@@ -1268,7 +1325,24 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                     this.dom.saveBtn.addEventListener('click', () => this.handleSave());
 
                     // Help button
-                    this.dom.helpBtn.addEventListener('click', () => Modal.showHelp());
+                    this.dom.helpBtn.addEventListener('click', () => HelpSection.show());
+
+                    // File upload button
+                    this.dom.fileInputBtn.addEventListener('click', () => this.dom.fileInput.click());
+                    this.dom.fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            this.loadFile(file);
+                            this.dom.fileInput.value = '';
+                        }
+                    });
+
+                    // Options toggle (mobile)
+                    this.dom.optionsToggleBtn?.addEventListener('click', () => {
+                        const expanded = this.dom.optionsToggleBtn.getAttribute('aria-expanded') === 'true';
+                        this.dom.optionsToggleBtn.setAttribute('aria-expanded', String(!expanded));
+                        document.querySelector('.options').classList.toggle('expanded');
+                    });
                 },
 
                 handleClear() {
@@ -1280,8 +1354,12 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
 
                 async handleCopy() {
                     if (!this.dom.output.value) return;
-                    await navigator.clipboard.writeText(this.dom.output.value);
-                    this.showButtonFeedback(this.dom.copyBtn, Language.get('copied'));
+                    try {
+                        await navigator.clipboard.writeText(this.dom.output.value);
+                        this.showButtonFeedback(this.dom.copyBtn, Language.get('copied'));
+                    } catch (e) {
+                        console.warn('Clipboard write failed:', e);
+                    }
                 },
 
                 handleSave() {
@@ -1329,6 +1407,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                 bindInteractions() {
                     this.setupDividerDrag();
                     this.setupDragDrop();
+                    this.setupMobileTabs();
                 },
 
                 setupDividerDrag() {
@@ -1383,6 +1462,24 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                         if (!file) return;
                         this.loadFile(file);
                     });
+                },
+
+                setupMobileTabs() {
+                    const inputPanel = this.dom.inputPanel;
+                    const outputPanel = document.getElementById('outputPanel');
+                    inputPanel.classList.add('mobile-active');
+
+                    const switchTab = (show, hide, activeTab, inactiveTab) => {
+                        show.classList.add('mobile-active');
+                        hide.classList.remove('mobile-active');
+                        activeTab.classList.add('active');
+                        inactiveTab.classList.remove('active');
+                    };
+
+                    this.dom.mobileTabInput.addEventListener('click', () =>
+                        switchTab(inputPanel, outputPanel, this.dom.mobileTabInput, this.dom.mobileTabOutput));
+                    this.dom.mobileTabOutput.addEventListener('click', () =>
+                        switchTab(outputPanel, inputPanel, this.dom.mobileTabOutput, this.dom.mobileTabInput));
                 },
 
                 loadFile(file) {
