@@ -684,6 +684,7 @@
             </div>
             <div class="option-group">
                 <label><input type="checkbox" id="trimLines" aria-label="Trim leading and trailing spaces from each line"><span data-i18n="trimLines">Trim leading/trailing spaces</span></label>
+                <label><input type="checkbox" id="moveLinksToBottom" aria-label="Move all links to the bottom"><span data-i18n="moveLinksToBottom">Move links to bottom</span></label>
             </div>
         </div>
         <div class="controls">
@@ -770,6 +771,7 @@ When chatting with AI services like ChatGPT, Claude, or Gemini, the Markdown res
 - **Remove blank lines**: Remove unnecessary empty lines or preserve single empty lines
 - **Add blank around headings**: Add blank lines before/after headings for better readability
 - **Trim leading/trailing spaces**: Remove spaces at the beginning/end of each line
+- **Move links to bottom**: Convert inline links to reference links at the end
 - **Real-time preview**: Toggle between Raw and rendered views (with code highlighting)
 - **Drag and drop**: Just drop a Markdown file to auto-load
 - **Responsive design**: Supports various screen sizes
@@ -795,6 +797,7 @@ When chatting with AI services like ChatGPT, Claude, or Gemini, the Markdown res
 | Remove all empty lines | Remove all empty lines |
 | Preserve single empty line | Collapse consecutive empty lines to one |
 | Trim leading/trailing spaces | Remove spaces at beginning/end of each line |
+| Move links to bottom | Convert inline links to reference links at the end |
 
 ## Libraries Used
 
@@ -826,6 +829,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
 - **공백 라인 제거**: 불필요한 빈 줄 제거 또는 단일 공백 줄 유지
 - **제목 주변 공백 추가**: 제목 앞/뒤에 가독성을 위한 공백 추가
 - **행 앞뒤 공백 제거**: 각 줄의 시작/끝 공백 제거
+- **링크를 하단으로 모으기**: 본문의 인라인 링크를 문서 끝 참조 링크로 이동
 - **실시간 미리보기**: Raw 뷰와 렌더링된 뷰 전환 지원 (코드 하이라이팅 포함)
 - **드래그 앤 드롭**: 마크다운 파일을 끌어다 놓기만 하면 자동 로드
 - **반응형 디자인**: 다양한 화면 크기 지원
@@ -851,6 +855,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
 | 모든 공백 라인 제거 | 모든 빈 줄 제거 |
 | 단일 공백 라인 유지 | 연속된 빈 줄을 하나로 압축 |
 | 행 앞뒤 공백 제거 | 각 줄의 앞뒤 공백 제거 |
+| 링크를 하단으로 모으기 | 본문 내 링크를 참조형으로 변환하여 끝에 모음 |
 
 ## 사용 라이브러리
 
@@ -902,7 +907,8 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                 addBlankAfterHeading: false,
                 removeAllEmpty: false,
                 preserveSingle: true,
-                trimLines: false
+                trimLines: false,
+                moveLinksToBottom: false
             };
 
             // ==================== Translations ====================
@@ -913,6 +919,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                     removeAllEmpty: 'Remove all empty lines',
                     preserveSingle: 'Preserve single empty line',
                     trimLines: 'Trim leading/trailing spaces',
+                    moveLinksToBottom: 'Move links to bottom',
                     toggleTheme: 'Toggle theme',
                     toggleLanguage: 'Toggle language (한글/English)',
                     clear: 'Clear',
@@ -938,6 +945,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                     removeAllEmpty: '모든 공백 라인 제거',
                     preserveSingle: '단일 공백 라인 유지',
                     trimLines: '행 앞뒤 공백 제거',
+                    moveLinksToBottom: '링크를 하단으로 모으기',
                     toggleTheme: '테마 전환',
                     toggleLanguage: '언어 전환 (한글/English)',
                     clear: '지우기',
@@ -1165,7 +1173,32 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                     return result;
                 },
 
+                moveLinksToBottom(text) {
+                    const linkPattern = /(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g;
+                    const links = [];
+                    const urlSet = new Set();
+
+                    let newText = text.replace(linkPattern, (match, p1, p2) => {
+                        if (p2.startsWith('#')) return match;
+                        
+                        if (!urlSet.has(p2)) {
+                            urlSet.add(p2);
+                            links.push(`[${p1}](${p2})`);
+                        }
+                        return '';
+                    });
+
+                    if (links.length > 0) {
+                        newText += '\n\n' + links.join('\n');
+                    }
+                    return newText;
+                },
+
                 process(text, settings) {
+                    if (settings.moveLinksToBottom) {
+                        text = this.moveLinksToBottom(text);
+                    }
+
                     let lines = text.split('\n');
 
                     if (settings.trimLines) {
@@ -1247,6 +1280,7 @@ ChatGPT, Claude, Gemini 등 AI 채팅 서비스와 대화할 때, AI가 생성�
                             removeAllEmpty: $('removeAllEmpty'),
                             preserveSingle: $('preserveSingle'),
                             trimLines: $('trimLines'),
+                            moveLinksToBottom: $('moveLinksToBottom')
                         }
                     };
                 },
